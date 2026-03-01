@@ -1,0 +1,56 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+model User {
+    id           String           @id @default(uuid())
+    email        String           @unique
+    passwordHash String
+    fullName     String
+    targetRole   String
+    createdAt    DateTime         @default(now())
+    updatedAt    DateTime         @updatedAt
+    resumes      Resume[]
+    reports      AnalysisReport[]
+}
+
+model Resume {
+    id         String           @id @default(uuid())
+    userId     String
+    user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+    fileName   String
+    fileUrl    String
+    isCurrent  Boolean          @default(true)
+    uploadedAt DateTime         @default(now())
+    reports    AnalysisReport[]
+
+    @@index([userId])
+}
+
+model AnalysisReport {
+    id                String   @id @default(uuid())
+    resumeId          String
+    resume            Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+    userId            String
+    user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    overallScore      Int
+    potentialCategory String
+    matchRate         Float
+    skillsFound       Int
+    candidateName     String?
+    targetRole        String?
+    proficiency       Json // Array of { label, score, good, desc }
+    appliedFixes      Json // Array of { n, title, desc }
+    impactSummary     Json // Array of { label, desc, ok }
+    nextSteps         Json // Array of strings
+    competencyMap     Json // Array of strings
+    recruiterTip      String
+    createdAt         DateTime @default(now())
+
+    @@index([userId])
+    @@index([resumeId])
+}

@@ -1,0 +1,47 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Testing
+coverage
+
+# Production
+dist
+build
+
+# Misc
+.DS_Store
+*.pem
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDEs
+.idea
+.vscode
+*.sublime-project
+*.sublime-workspace
+
+# Next.js
+.next
+out
+
+# Prisma
+# It's usually good to keep the migration history but sometimes .env or specific SQLite files may exist
+*.db
+*.db-journal
+
+# Gemini Test Files
+test-gemini.js
+test-gemini.ts
+test-list-models.js

@@ -1,0 +1,214 @@
+================================================================================
+ApplyWizz Backend API Testing Guide (TypeScript Edition)
+================================================================================
+
+This document contains the final APIs to test your successfully migrated 
+TypeScript Node.js Backend. Open Postman or Insomnia and test these 
+endpoints sequentially.
+
+Base URL: http://localhost:5000/api
+
+
+================================================================================
+1. AUTHENTICATION (Public Routes)
+================================================================================
+
+A. Register a New User
+-------------------------------------------------
+POST /auth/register
+Headers: Content-Type: application/json
+
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "Password123!",
+  "fullName": "Test User",
+  "targetRole": "Software Engineer"
+}
+
+Expected Response (201 Created):
+{
+  "success": true,
+  "message": "User registered successfully",
+  "user": {
+    "id": "uuid-string...",
+    "email": "test@example.com",
+    "fullName": "Test User"
+  }
+}
+
+B. Login User
+-------------------------------------------------
+POST /auth/login
+Headers: Content-Type: application/json
+
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "Password123!"
+}
+
+Expected Response (200 OK):
+{
+  "success": true,
+  "message": "Login successful",
+  "user": {
+    "id": "uuid-string...",
+    "email": "test@example.com",
+    "fullName": "Test User"
+  }
+}
+*NOTE: This endpoint also securely sets an HttpOnly cookie named "token". Make sure your API client (like Postman) is capturing cookies, as they are required for all protected routes below!
+
+
+C. Logout User
+-------------------------------------------------
+POST /auth/logout
+
+Expected Response (200 OK):
+{
+  "success": true,
+  "message": "Logged out successfully"
+}
+*NOTE: This will clear your HttpOnly cookie.
+
+
+================================================================================
+2. USER PROFILE (Protected Routes)
+================================================================================
+
+A. Get My Profile
+-------------------------------------------------
+GET /user/profile
+(Requires the active HttpOnly cookie from login)
+
+Expected Response (200 OK):
+{
+  "success": true,
+  "message": "Profile fetched",
+  "id": "uuid-string...",
+  "email": "test@example.com",
+  "fullName": "Test User",
+  "targetRole": "Software Engineer"
+}
+
+B. Update My Profile
+-------------------------------------------------
+PATCH /user/profile
+Headers: Content-Type: application/json
+
+Request Body:
+{
+  "fullName": "Updated User Name",
+  "targetRole": "Senior Software Engineer"
+}
+
+Expected Response (200 OK):
+{
+  "success": true,
+  "message": "Profile updated",
+  "id": "uuid-string...",
+  "email": "test@example.com",
+  "fullName": "Updated User Name",
+  "targetRole": "Senior Software Engineer"
+}
+
+
+================================================================================
+3. RESUME ANALYSIS (Protected Routes)
+================================================================================
+
+A. Upload & Analyze Resume (CORE FEATURE)
+-------------------------------------------------
+POST /resume/upload
+
+Headers:
+- Do NOT set Content-Type manually. Your client will set `multipart/form-data` with boundaries automatically when you attach the file.
+
+Form Data (multipart/form-data):
+- Key: "resume" (Type: File) -> Attach a sample PDF file.
+
+Expected Process:
+1. Multer intercepts the file buffer.
+2. It's streamed directly to Cloudinary.
+3. Node parses the PDF text.
+4. Gemini AI analyzes against your 'targetRole'.
+5. Stored perfectly typed into Prisma Postgres database.
+
+Expected Response (201 Created):
+{
+  "success": true,
+  "message": "Resume uploaded and analyzed successfully",
+  "resumeData": {
+    "id": "resume-uuid",
+    "fileName": "My_Resume.pdf",
+    "fileUrl": "https://res.cloudinary.com/...",
+    "uploadedAt": "2026-02-28T..."
+  },
+  "analysis": {
+    "score": 85,
+    "potential": "High Potential",
+    "matchRate": 0.85,
+    "skillsFound": 15,
+    "proficiency": [
+      { "label": "React", "score": 90, "good": true, "desc": "Excellent mapping to roles." }
+    ],
+    "fixes": [
+      { "n": 1, "title": "Quantify Impact", "desc": "Add numerical metrics." }
+    ],
+    "impactSummary": [
+      { "label": "Format", "desc": "Clean and readable", "ok": true }
+    ],
+    "nextSteps": [ "Review bullet points", "Tailor summary" ],
+    "competencyMap": [ "Frontend", "Problem Solving" ],
+    "recruiterTip": "Highlight your backend experience more."
+  }
+}
+
+
+================================================================================
+4. DASHBOARD & HISTORY (Protected Routes)
+================================================================================
+
+A. Get Dashboard Summary (Replaces STATIC frontend mocks)
+-------------------------------------------------
+GET /dashboard/summary
+
+Expected Response (200 OK):
+{
+  "success": true,
+  "message": "Dashboard summary fetched",
+  "resumeData": {
+    "candidateName": "Updated User Name",
+    "targetRole": "Senior Software Engineer",
+    "fileName": "My_Resume.pdf",
+    "fileUrl": "https://res.cloudinary.com/...",
+    "uploadedAt": "2026-02-28T..."
+  },
+  "analysis": {
+    "score": 85,
+    "potentialCategory": "High Potential",
+    "matchRate": 0.85,
+    // ... Returns all JSON arrays specifically generated for Context Injection
+  }
+}
+
+B. Get History (Replaces STATIC Table data)
+-------------------------------------------------
+GET /history
+
+Expected Response (200 OK):
+{
+  "success": true,
+  "message": "History fetched",
+  "history": [
+    {
+      "resumeId": "resume-uuid",
+      "fileName": "My_Resume.pdf",
+      "uploadedAt": "2026-02-28T...",
+      "isCurrent": true,
+      "score": 85,
+      "potential": "High Potential"
+    }
+  ]
+}
